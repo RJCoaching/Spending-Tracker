@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Spending Tracker</title>
+    <style>
+        :root {
+            --mustard: #e1ad01;
+            --sage: #808b77;
+            --walnut: #4e342e;
+            --cream: #f4ece1;
+            --burnt-orange: #bf5737;
+            --charcoal: #333333;
+        }
+
+        body { 
+            font-family: 'Century Gothic', 'Futura', sans-serif; 
+            padding: 20px; 
+            background-color: var(--cream); 
+            background-image: radial-gradient(var(--sage) 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            color: var(--charcoal);
+        }
+
+        .container { width: 100%; max-width: 400px; margin-top: 40px; }
+
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 4px;
+            border: 2px solid var(--walnut);
+            box-shadow: 8px 8px 0px var(--sage);
+        }
+
+        .header-group {
+            border-bottom: 2px solid var(--mustard);
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+        }
+
+        h2 { 
+            margin: 0; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            font-weight: 900;
+            color: var(--burnt-orange);
+            font-size: 1.4rem;
+        }
+
+        .sub-question {
+            font-style: italic;
+            font-size: 0.85rem;
+            color: var(--sage);
+            margin-top: 5px;
+            display: block;
+        }
+
+        label { 
+            display: block; 
+            margin-top: 15px; 
+            font-weight: bold; 
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        input, select { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 5px; 
+            border: 1px solid var(--walnut);
+            border-radius: 0;
+            background: #fff;
+            font-size: 16px;
+            color: var(--charcoal);
+        }
+
+        button { 
+            width: 100%;
+            background: var(--walnut); 
+            color: var(--cream); 
+            border: none; 
+            padding: 15px;
+            font-weight: bold; 
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 30px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px var(--mustard);
+        }
+
+        button:active { 
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--mustard);
+        }
+
+        .status { text-align: center; margin-top: 15px; font-size: 0.8rem; height: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="header-group">
+            <h2>The Spending Tracker</h2>
+            <span class="sub-question">Is this purchase necessary?</span>
+        </div>
+        
+        <label>Amount</label>
+        <input type="number" id="amount" placeholder="0.00" step="0.01" inputmode="decimal">
+        
+        <label>Category</label>
+        <select id="category">
+            <option value="Essentials" selected>Essentials</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Vehicle">Vehicle</option>
+            <option value="House">House</option>
+            <option value="Children">Children</option>
+            <option value="Kids School">Kids School</option>
+            <option value="Sports">Sports</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Subscriptions">Subscriptions</option>
+        </select>
+
+        <label>Note</label>
+        <input type="text" id="note" placeholder="...">
+        
+        <button onclick="sendData()" id="submitBtn">Log Entry</button>
+        <div id="status" class="status"></div>
+    </div>
+</div>
+
+<script>
+    async function sendData() {
+        const btn = document.getElementById('submitBtn');
+        const status = document.getElementById('status');
+        const url = 'https://script.google.com/macros/s/AKfycbyrvfVa-DyS5Zpw7IUmzIDvcLZmb-lo7Y4NorrHdFICqbj1KiH9cyd4_pf2MxOrKfCH/exec';
+        
+        const payload = {
+            amount: document.getElementById('amount').value,
+            category: document.getElementById('category').value,
+            note: document.getElementById('note').value
+        };
+
+        if(!payload.amount) {
+            status.innerText = "ENTRY REQUIRED";
+            status.style.color = "var(--burnt-orange)";
+            return;
+        }
+
+        if (window.navigator.vibrate) window.navigator.vibrate(10);
+
+        btn.disabled = true;
+        btn.innerText = "Syncing...";
+
+        try {
+            await fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(payload)
+            });
+            
+            status.innerText = "SUCCESSFULLY LOGGED";
+            status.style.color = "var(--sage)";
+            document.getElementById('amount').value = '';
+            document.getElementById('note').value = '';
+            if (window.navigator.vibrate) window.navigator.vibrate([30, 50, 30]);
+
+        } catch (error) {
+            status.innerText = "CONNECTION ERROR";
+            status.style.color = "var(--burnt-orange)";
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Log Entry";
+            setTimeout(() => { status.innerText = ""; }, 3000);
+        }
+    }
+</script>
+
+</body>
+</html>
